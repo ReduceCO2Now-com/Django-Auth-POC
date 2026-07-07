@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Django Auth POC</title>
+</head>
+<body>
+    <header>
+        <h1>Django Auth POC</h1>
+
+        <nav>
+            <a href="/">Home</a>
+
+            {% if user.is_authenticated %}
+                {% if user.is_superuser or user.editor_profile %}
+                    <a href="/site-admin/">Site admin</a>
+                {% endif %}
+
+                <span>Logged in as {{ user.username }}</span>
+
+                <form action="{% url 'logout' %}" method="post" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit">Log out</button>
+                </form>
+            {% else %}
+                <a href="{% url 'login' %}">Log in</a>
+            {% endif %}
+        </nav>
+    </header>
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

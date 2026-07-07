@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <h2>Site admin</h2>
+
+    <p>
+        This page is visible only to superusers and content editors.
+    </p>
+
+    {% if user.is_superuser %}
+        <section>
+            <h3>Superuser section</h3>
+
+            <p>
+                Superusers can see all content editors grouped by locale.
+                Create/delete actions will be added through API endpoints next.
+            </p>
+
+            <h4>Editors grouped by locale</h4>
+
+            {% for locale in locales %}
+                <section>
+                    <h5>{{ locale.code }} — {{ locale.name }}</h5>
+
+                    {% if locale.editor_profiles.all %}
+                        <ul>
+                            {% for profile in locale.editor_profiles.all %}
+                                <li>
+                                    {{ profile.user.username }}
+                                    {% if profile.user.email %}
+                                        — {{ profile.user.email }}
+                                    {% endif %}
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p>No editors assigned to this locale yet.</p>
+                    {% endif %}
+                </section>
+            {% endfor %}
+
+            <h4>All editor profiles</h4>
+
+            {% if editor_profiles %}
+                <ul>
+                    {% for profile in editor_profiles %}
+                        <li>
+                            {{ profile.user.username }}
+                            —
+                            locales:
+                            {% for locale in profile.locales.all %}
+                                {{ locale.code }}{% if not forloop.last %}, {% endif %}
+                            {% empty %}
+                                none
+                            {% endfor %}
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p>No editor profiles exist yet.</p>
+            {% endif %}
+        </section>
+    {% endif %}
+
+    <section>
+        <h3>Editor section</h3>
+
+        {% if user.is_superuser %}
+            <p>
+                You are logged in as a superuser. Superusers can administer all locales.
+            </p>
+        {% else %}
+            <p>
+                You are logged in as a content editor.
+            </p>
+
+            <h4>Your permitted locales</h4>
+
+            {% if current_user_locales %}
+                <ul>
+                    {% for locale in current_user_locales %}
+                        <li>{{ locale.code }} — {{ locale.name }}</li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p>No locales are assigned to your editor profile.</p>
+            {% endif %}
+        {% endif %}
+
+        <p>
+            Later, this section will provide access to the CMS/API functionality
+            available to the current user.
+        </p>
+    </section>
+{% endblock %}
